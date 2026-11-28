@@ -17,3 +17,11 @@ data/processed/
 
 # IDE
 .vscode/
+# Logs and generated files
+logs/
+**/logs/
+**/target/
+dbt_packages/
+.pytest_cache/
+__pycache__/
+*.pyc
