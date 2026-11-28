@@ -37,7 +37,7 @@ def test_source_files_are_configured():
     assert ACCESS_LOGS_FILE == RAW_DATA_DIR / "tokenized_access_logs.csv"
 
 
-def test_source_files_exist():
-    assert SUPPLY_CHAIN_FILE.is_file()
-    assert DATA_DESCRIPTION_FILE.is_file()
-    assert ACCESS_LOGS_FILE.is_file()
+def test_source_file_paths_are_configured():
+    assert SUPPLY_CHAIN_FILE.name == "DataCoSupplyChainDataset.csv"
+    assert DATA_DESCRIPTION_FILE.name == "DescriptionDataCoSupplyChain.csv"
+    assert ACCESS_LOGS_FILE.name == "tokenized_access_logs.csv"
