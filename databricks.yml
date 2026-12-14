@@ -1,0 +1,13 @@
+
+bundle:
+  name: supply_chain_data_platform
+
+include:
+  - dab_import/resources/*.yml
+
+targets:
+  dev:
+    default: true
+    mode: development
+    workspace:
+      host: https://dbc-b7bf5204-d983.cloud.databricks.com

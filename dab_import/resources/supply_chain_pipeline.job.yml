@@ -1,0 +1,65 @@
+resources:
+  jobs:
+    supply_chain_pipeline:
+      name: Supply Chain Data Platform - End-to-End Pipeline
+      tasks:
+        - task_key: 00_setup_catalog
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/00_setup_catalog.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: 01_bronze_ingestion
+          depends_on:
+            - task_key: 00_setup_catalog
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/01_bronze_ingestion.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: 02_silver_transformation
+          depends_on:
+            - task_key: 01_bronze_ingestion
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/02_silver_transformation.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: 03_silver_data_quality
+          depends_on:
+            - task_key: 02_silver_transformation
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/03_silver_data_quality.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: 04_gold_analytics
+          depends_on:
+            - task_key: 03_silver_data_quality
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/04_gold_analytics.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+      email_notifications:
+        no_alert_for_skipped_runs: false
+      max_concurrent_runs: 1
+      performance_target: PERFORMANCE_OPTIMIZED
+      queue:
+        enabled: true
+      timeout_seconds: 0
+      webhook_notifications: {}
