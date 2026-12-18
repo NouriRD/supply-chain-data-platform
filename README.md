@@ -6,7 +6,7 @@ The project implements a Lakehouse architecture using the Medallion pattern (Bro
 
 ## Architecture Overview
 
-![Supply Chain Architecture](docs/images/architecture.png)
+![Supply Chain Architecture](docs/architecture.png)
 
 ## Project Highlights
 
