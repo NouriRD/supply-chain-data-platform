@@ -1,132 +1,265 @@
-﻿
-# Supply Chain Data Platform
+﻿# Supply Chain Data Platform
 
-An end-to-end Data Engineering portfolio project built using Databricks, Apache Spark, Delta Lake, Python, and SQL.
+An end-to-end Supply Chain Data Engineering platform built with **Databricks, Apache Spark, Delta Lake, PySpark, Python, and SQL**.
 
-This project processes the DataCo Smart Supply Chain dataset and transforms raw operational data into curated, analytics-ready datasets.
+The project implements a Lakehouse architecture using the Medallion pattern (Bronze, Silver, Gold), automated data quality validation, a local Python data pipeline, and CI/CD deployment automation using GitHub Actions and Databricks Asset Bundles.
 
-## Architecture
+## Architecture Overview
 
-Source CSV → Bronze → Silver → Gold → Analytics
+![Supply Chain Architecture](docs/images/architecture.png)
 
-### Bronze
-- Ingest raw supply chain data.
-- Store raw records in Delta format.
+## Project Highlights
 
-### Silver
-- Clean and transform source data.
-- Standardize data types and date fields.
-- Apply data validation and quality rules.
-
-### Gold
-- Build curated order-item analytics datasets.
-- Calculate shipping durations and delivery indicators.
-- Prepare data for business reporting.
-
-## Data Quality and Monitoring
-
-- 11 Silver data quality validation rules.
-- Quality Gate to prevent downstream execution when validation fails.
-- Historical data quality execution tracking.
-- Rule-level results stored in Delta tables.
-- Databricks Data Quality dashboard.
-
-## Workflow Orchestration
-
-A Databricks multi-task Workflow orchestrates:
-
-1. Catalog and schema setup.
-2. Bronze ingestion.
-3. Silver transformation.
-4. Silver data quality and monitoring.
-5. Gold analytics.
-
-Tasks execute sequentially through configured dependencies.
-
-## Local Python Pipeline
-
-The repository also includes a modular Python pipeline using Pandas:
-
-- CSV ingestion.
-- Raw data validation.
-- Data transformation and normalization.
-- Sensitive-column removal.
-- Application logging.
-- Automated unit tests.
-
-The local Python pipeline is separate from the Databricks Spark pipeline.
+- **180,519 source records** processed from the DataCo Supply Chain dataset.
+- Medallion Architecture: Bronze, Silver, and Gold.
+- Unity Catalog for data organization and governance.
+- Delta Lake tables and PySpark transformations.
+- 11 automated Data Quality validation rules.
+- Data Quality monitoring tables.
+- Local Python pipeline with 38 passing automated tests.
+- GitHub Actions CI for automated testing and Python syntax validation.
+- GitHub Actions CD for Databricks Asset Bundle validation and deployment.
 
 ## Technology Stack
 
-- Python
-- Pandas
-- PySpark
-- Apache Spark
-- Databricks Free Edition
-- Delta Lake
-- Unity Catalog
-- SQL
-- Git
-- Pytest
+| Category | Technologies |
+|---|---|
+| Cloud Data Platform | Databricks |
+| Processing | Apache Spark, PySpark |
+| Storage | Delta Lake |
+| Data Architecture | Medallion Architecture |
+| Catalog and Governance | Unity Catalog |
+| Query Language | SQL |
+| Programming | Python |
+| Data Quality | Custom validation framework |
+| Testing | Pytest |
+| CI/CD | GitHub Actions |
+| Deployment | Databricks Asset Bundles |
+| Version Control | Git, GitHub |
 
-## Project Results
+## Data Architecture
 
-- 180,519 source records processed.
-- 3 Medallion layers: Bronze, Silver, and Gold.
-- 11 data quality validation rules.
-- 0 failed rules in the successful validation run.
-- Successful end-to-end Databricks Workflow execution.
-- 38 passing local Python tests.
+The platform follows the Medallion Architecture, separating data processing into three main layers.
+
+### 1. Bronze Layer – Raw Data
+
+- Ingests the original Supply Chain dataset.
+- Preserves the source data for traceability.
+- Stores raw records in Delta format.
+
+### 2. Silver Layer – Cleaned and Validated Data
+
+- Cleans and standardizes source records.
+- Applies data transformation rules.
+- Handles data quality checks.
+- Produces a reliable dataset for analytical processing.
+
+### 3. Gold Layer – Analytics and Business Insights
+
+- Creates analytical data models.
+- Organizes business-ready datasets.
+- Supports supply chain reporting and analysis.
+
+## Databricks Workflow
+
+The Databricks pipeline is organized into five dependent tasks:
+
+| Task | Description |
+|---|---|
+| `00_setup_catalog` | Creates and prepares the catalog and schemas |
+| `01_bronze_ingestion` | Loads source data into Bronze |
+| `02_silver_transformation` | Cleans and transforms the data |
+| `03_silver_data_quality` | Executes data quality validations |
+| `04_gold_analytics` | Builds analytical Gold datasets |
+
+![Databricks Workflow](docs/images/databricks_workflow.png)
+
+## Data Quality and Monitoring
+
+The project includes a custom Data Quality framework with 11 validation rules.
+
+The framework validates data integrity and tracks quality results through monitoring tables.
+
+Key capabilities:
+- Automated validation rules.
+- Data quality execution results.
+- Quality monitoring metrics.
+- Validation status tracking.
+
+![Data Quality Dashboard](docs/images/data_quality_dashboard_1.png)
+![Data Quality Dashboard](docs/images/data_quality_dashboard_2.png)
+![Data Quality Dashboard](docs/images/data_quality_dashboard_3.png)
+
+## Local Python Data Pipeline
+
+Alongside the Databricks implementation, the project includes a local Python pipeline.
+
+It provides:
+- Data ingestion and processing logic.
+- Data validation and transformation.
+- Automated unit and integration testing.
+- A maintainable modular Python codebase.
+
+**Test results:** 38 passing tests.
+
+## CI/CD and Deployment Automation
+
+The project implements automated CI/CD using GitHub Actions and Databricks Asset Bundles.
+
+### Continuous Integration (CI)
+
+Triggered by pushes and pull requests targeting the `main` branch.
+
+The CI workflow:
+1. Checks out the repository.
+2. Sets up Python 3.13.
+3. Installs project dependencies.
+4. Executes the Pytest test suite.
+5. Validates Python syntax using `compileall`.
+
+### Continuous Deployment (CD)
+
+Triggered after a successful CI run for a push to `main`.
+
+The CD workflow:
+1. Checks out the exact commit tested by CI.
+2. Installs the Databricks CLI.
+3. Validates the Databricks Asset Bundle.
+4. Deploys the bundle to the Databricks development workspace.
+
+Deployment credentials are securely stored as GitHub Actions Secrets.
+
+![GitHub Actions CI/CD](docs/images/github_actions_ci_cd.png)
+
+### Deployment Configuration
+
+The deployment is managed through:
+
+- `databricks.yml`
+- `dab_import/resources/`
+- `dab_import/src/`
+
+Databricks Asset Bundles manage the development deployment and the Databricks job resource.
+
+**Note:** Deployment and workflow execution are separate operations. The CD workflow deploys the job configuration; it does not automatically execute the data pipeline.
 
 ## Repository Structure
 
 ```text
 supply-chain-project/
+│
+├── .github/
+│   └── workflows/
+│       ├── ci.yml
+│       └── cd.yml
+│
+├── dab_import/
+│   ├── resources/
+│   └── src/
+│
+├── docs/
+│   ├── images/
+│   │   ├── architecture.png
+│   │   ├── databricks_workflow.png
+│   │   ├── data_quality_dashboard.png
+│   │   └── github_actions_ci_cd.png
+│   └── architecture.md
+│
 ├── notebooks/
-│   ├── 00_setup_catalog.py
-│   ├── 01_bronze_ingestion.py
-│   ├── 02_silver_transformation.py
-│   ├── 03_silver_data_quality.py
-│   └── 04_gold_analytics.py
 ├── src/
-│   ├── ingestion/
-│   ├── monitoring/
-│   ├── quality/
-│   ├── transformations/
-│   ├── utils/
-│   ├── config.py
-│   └── pipeline.py
 ├── tests/
-├── data/
-├── resources/
-├── README.md
+├── databricks.yml
 ├── requirements.txt
+├── README.md
 └── .gitignore
 ```
 
-## Run Local Tests
+## Getting Started
 
-Create and activate a virtual environment, install dependencies, then run:
+### Prerequisites
+
+- Python 3.13
+- Git
+- Databricks workspace
+- Databricks CLI
+- Databricks authentication configured
+- Access to the source dataset
+
+### Clone the Repository
 
 ```bash
-pip install -r requirements.txt
+git clone https://github.com/NouriRD/supply-chain-data-platform.git
+
+cd supply-chain-data-platform
+```
+
+### Set Up Python Environment
+
+```bash
+python -m venv .venv
+```
+
+Activate the environment on Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### Run Python Tests
+
+```bash
 python -m pytest -v
 ```
 
-## Data Source
+### Validate the Databricks Bundle
 
-DataCo Smart Supply Chain dataset.
+```bash
+databricks bundle validate --target dev
+```
 
-Raw datasets are stored locally and excluded from Git version control.
+### Deploy to Databricks
 
-## Project Status
+After configuring Databricks authentication and the development target:
 
-- Databricks Medallion Pipeline: Completed
-- Data Quality and Monitoring: Completed
-- Workflow Orchestration: Completed
-- Local Python Pipeline and Tests: Completed
-- GitHub Actions CI: Planned
+```bash
+databricks bundle deploy --target dev
+```
 
-## Disclaimer
+**Important:** The source dataset and Databricks workspace configuration must be prepared before executing the complete Databricks pipeline.
 
-This project is intended for educational and professional portfolio purposes.
+## Key Results
+
+| Metric | Result |
+|---|---:|
+| Source records | 180,519 |
+| Python automated tests | 38 passed |
+| Data Quality rules | 11 |
+| Databricks workflow tasks | 5 |
+| Architecture | Bronze / Silver / Gold |
+| CI/CD | GitHub Actions |
+
+## Future Improvements
+
+- Advanced data observability and alerting.
+- Schema drift and freshness monitoring.
+- Enhanced governance and lineage with Unity Catalog.
+- Additional automated data quality tests.
+- Production deployment strategy.
+
+## Author
+
+**Noureddine Rida**
+
+Data Engineering | Databricks | Apache Spark | PySpark | SQL | Python
+
+GitHub: https://github.com/NouriRD
+
+---
+
+*This project was developed as a hands-on Data Engineering portfolio project to demonstrate Lakehouse architecture, data processing, data quality engineering, automated testing, and deployment practices.*
